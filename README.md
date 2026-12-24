@@ -4,7 +4,7 @@ Eine Schnitzeljagd durch die Erfurter Altstadt mit Fragen zu Chemie, Biologie un
 
 **Spielen:** https://svengunther.github.io/schnitzeljagd-erfurt/
 
-- 7 Stationen: Anger, Domplatz, Fischmarkt, Krämerbrücke, Collegium Maius, Christoffel, Double B
-- 28 Fragen mit steigender Punktzahl, am Ende zwei Joker-Fragen
+- 7 Stationen: Anger, Statthalterei, Domplatz, Fischmarkt, Krämerbrücke, Collegium Maius, Double B
+- 30 Fragen mit steigender Punktzahl, am Ende zwei Joker-Fragen
 - Lösungswort aus den Buchstaben der Stationen
 - Zusammenfassung mit Punkten und Spielzeit zum Vergleichen
