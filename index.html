@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schnitzeljagd Erfurt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a birthday game, warm but tidy, played on one phone by a game master
+   IDEA a dyer's route card through Erfurt: woad leaves turn yellow-green, then oxidise to "Erfurter Blau"
+   PICTURE the route ribbon of six stations with the PROSIT letter tiles filling in as stations are solved
+   COLOUR indigo band (Erfurter Blau) dominant, woad yellow-green for progress and correct, coral for wrong
+   TYPE Bitter 800 for station signs and letters + Source Sans 3 for reading aloud
+   LAYOUT one 720px column: indigo band with ribbon, tiles and scores; below, the current card; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1330);--ink:light-dark(#141b3d,#eceffb);--soft:light-dark(#4d5680,#aab2d6);--band:light-dark(#1f2f80,#16205a);--panel:light-dark(#eef1fb,#151d47);--line:light-dark(#d3d9f0,#2b3570);--blue:light-dark(#24399a,#9aabff);--waid:#c6d34f;--waidink:#2f3a05;--coral:light-dark(#d6452a,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:var(--band);color:#fff;padding:22px 0 20px}
+h1{font:800 clamp(30px,6vw,42px)/1.05 Bitter,Georgia,serif;letter-spacing:-.02em;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0;color:#cfd6ff;font-size:16px}
+.route{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:20px 0 6px;padding:0;position:relative}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:4px;background:#3b4ca0;border-radius:2px}
+.route li{position:relative;text-align:center;font-size:13px;color:#cfd6ff;line-height:1.2}
+.dot{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 6px;border-radius:50%;background:#2c3c93;border:3px solid #4a5bb3;font:800 15px Bitter,serif;color:#fff;position:relative}
+.route li.done .dot{background:var(--waid);border-color:var(--waid);color:var(--waidink)}
+.route li.now .dot{border-color:var(--waid);box-shadow:0 0 0 5px rgba(198,211,79,.28)}
+.tiles{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
+.tile{width:clamp(38px,11vw,52px);aspect-ratio:4/5;display:grid;place-items:center;border-radius:6px;background:#2a3a8e;border:2px dashed #5466c0;font:800 clamp(22px,6vw,30px) Bitter,serif;color:#fff}
+.tile.on{background:#fff;color:var(--band);border:2px solid #fff;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.08)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.tile.on{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{background:#2a3a8e;border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}
+.chip b{font-variant-numeric:tabular-nums;margin-left:6px;color:var(--waid)}
+main{padding:22px 0 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,26px)}
+.card+.card{margin-top:14px}
+.meta{font-size:15px;color:var(--soft);margin:0 0 6px;font-weight:600}
+h2{font:800 clamp(24px,5vw,32px)/1.1 Bitter,Georgia,serif;margin:0 0 10px;letter-spacing:-.01em}
+h3{font:700 19px/1.25 Bitter,Georgia,serif;margin:0 0 8px}
+.read{border-left:4px solid var(--waid);padding:2px 0 2px 14px;margin:14px 0}
+.read p{margin:0}
+.addr{display:inline-block;color:var(--blue);font-weight:600}
+.lvl{display:flex;gap:6px;margin:0 0 12px}
+.lvl i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.lvl i.f{background:var(--blue)}
+.q{font-size:clamp(19px,4.4vw,22px);line-height:1.35;font-weight:600;margin:0 0 14px}
+.opts{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.opts li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.opts li b{font:800 16px Bitter,serif;color:var(--blue);flex:none;width:1.2em}
+.opts li.ok{border-color:var(--waid);background:color-mix(in srgb,var(--waid) 28%,var(--bg))}
+.opts li.ok b{color:inherit}
+.team{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.team .nm{font-weight:700;overflow-wrap:anywhere}
+.picks{display:flex;gap:6px}
+.picks button{width:44px;height:44px;padding:0;font:800 16px Bitter,serif}
+.res{font-weight:700;white-space:nowrap}
+.res.y{color:light-dark(#4b5a00,var(--waid))}
+.res.n{color:var(--coral)}
+button,.btn{font:700 17px "Source Sans 3",system-ui,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);padding:8px 16px;cursor:pointer}
+button.main{background:var(--blue);color:var(--bg);width:100%;margin-top:14px}
+button.sel{background:var(--blue);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--waid);outline-offset:2px}
+.ghost{border-color:var(--line);color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.why{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.why p{margin:0}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;font:16px "Source Sans 3",system-ui,sans-serif;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.trow{display:flex;gap:8px}
+.trow button{flex:none}
+.big{font:800 clamp(44px,13vw,72px)/1 Bitter,Georgia,serif;letter-spacing:.06em;color:var(--blue);margin:6px 0 10px}
+.bars{display:grid;gap:12px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.bar .nm{font-weight:700;overflow-wrap:anywhere}
+.bar .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{grid-column:1/-1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue);border-radius:7px}
+.bar.win .track i{background:var(--waid)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:800}
+.note{font-size:15px;color:var(--soft);margin:10px 0 0}
+.prize{margin-top:14px;padding:14px;border-radius:10px;background:var(--band);color:#fff}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:22px}
+@media(max-width:600px){.route li span{display:none}.dot{width:34px;height:34px}.route::before{top:15px}.team{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font-weight:600;color:var(--ink);border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;line-height:1.35}
+.opt b{font:800 16px Bitter,serif;color:var(--blue);flex:none;width:1.2em}
+.opt.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt.ok{border-color:var(--waid);background:color-mix(in srgb,var(--waid) 30%,var(--bg))}
+.opt.bad{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--bg))}
+.opt:disabled{opacity:1;cursor:default}
+.opts{display:grid;gap:8px;margin:0 0 16px}
+p.res{margin:0 0 4px;font-size:19px}
+.sum .score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sum .big{margin:0}
+.sum .track{margin:6px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font:800 22px Bitter,serif;white-space:nowrap}
+.stats span{font-size:14px;color:var(--soft)}
+.word{margin:14px 0 0}
+</style>
+</head>
+<body>
+<header><div class="wrap" id="top"></div></header>
+<main><div class="wrap" id="app"></div></main>
+<script>
+{
+const ST=[
+{n:'Anger',t:'Der Apotheker vom Anger',th:'Chemie · Pharmazie',a:'Anger, Ecke Hauptpost',m:'Anger 66 Erfurt',
+r:'Hier am Anger, an der Ecke der heutigen Hauptpost, stand die Schwan-Ring-Apotheke. Johann Bartholomäus Trommsdorff, 1770 in Erfurt geboren, kehrte 1789 zurück, um die Apotheke seines Vaters zu übernehmen. Von hier aus untersuchte er Pflanzen, Arzneien und Erfurter Quellwasser.',
+q:[
+['Ordnungszahl 15, steckt im Rückgrat der DNA, im ATP und in jedem Streichholzkopf. Welches Element ist gemeint?',['Phosphor','Kalium','Schwefel','Platin'],0,'Phosphor, Elementsymbol P. Ohne Phosphat gäbe es weder Erbgut noch Energiestoffwechsel.'],
+['Als was gilt Trommsdorff heute?',['Erfinder des Aspirins','Vater der wissenschaftlichen Pharmazie','Entdecker des Sauerstoffs','Gründer der ersten Apothekenkette'],1,'Er machte aus dem Apothekerhandwerk eine Wissenschaft, gab eine pharmazeutische Fachzeitschrift heraus und bildete in Erfurt Apotheker aus.'],
+['Im OP misst die Blutgasanalyse unter anderem den pH-Wert. Wo liegt der normale arterielle pH?',['6,80 bis 7,00','7,00 bis 7,20','7,35 bis 7,45','7,60 bis 7,80'],2,'7,35 bis 7,45. Darunter spricht man von Azidose, darüber von Alkalose.'],
+['Jemand hyperventiliert vor Aufregung. Was zeigt die Blutgasanalyse?',['Respiratorische Azidose','Metabolische Azidose','Respiratorische Alkalose','Metabolische Alkalose'],2,'Wer zu viel CO₂ abatmet, hat weniger Kohlensäure im Blut. Der pH steigt: respiratorische Alkalose.']]},
+{n:'Domplatz',t:'Elf Tonnen Bronze',th:'Chemie · Metalle',a:'Domplatz, vor den Domstufen',m:'Domplatz Erfurt',
+r:'Im Mittelturm des Doms hängt die Gloriosa. Sie wurde im Juli 1497 hier auf dem Platz zwischen Dom und Severikirche gegossen, nach vier gescheiterten Versuchen. Sie wiegt 11.450 Kilogramm und ist die größte freischwingende Glocke des Mittelalters.',
+q:[
+['Glocken gießt man aus Bronze. Woraus besteht Bronze?',['Kupfer und Zink','Kupfer und Zinn','Eisen und Kohlenstoff','Zinn und Blei'],1,'Kupfer und Zinn. Kupfer mit Zink ergibt Messing, Eisen mit Kohlenstoff ergibt Stahl.'],
+['Welches Elementsymbol hat Zinn?',['Zn','Ti','Sn','Zi'],2,'Sn, von lateinisch stannum. Zn ist Zink, Ti ist Titan.'],
+['OP-Instrumente sind aus rostfreiem Edelstahl. Welches Legierungsmetall schützt sie vor Rost?',['Chrom','Zinn','Kupfer','Magnesium'],0,'Chrom. Ab etwa 10,5 Prozent Chrom bildet sich eine hauchdünne Chromoxid-Schicht, die den Stahl passiviert.'],
+['Glockenbronze enthält rund 20 Prozent Zinn. Wie viel Zinn steckt ungefähr in der Gloriosa?',['ca. 230 kg','ca. 1,1 t','ca. 2,3 t','ca. 5,7 t'],2,'20 Prozent von 11.450 kg sind 2.290 kg, also gut 2,3 Tonnen Zinn.']]},
+{n:'Fischmarkt',t:'Ihr seid alle Puffbohnen',th:'Biologie · Medizin',a:'Fischmarkt, vor dem Rathaus',m:'Fischmarkt 1 Erfurt',
+r:'Wer in Erfurt geboren wird, ist eine Erfurter Puffbohne. Neugeborene bekommen dafür sogar eine Plüsch-Puffbohne geschenkt. Früher sollen Erfurter den Hut gezogen haben, wenn sie an einem Puffbohnenfeld vorbeikamen.',
+q:[
+['Welche Pflanze steckt hinter der Puffbohne?',['Ackerbohne','Gartenbohne','Sojabohne','Kaffeebohne'],0,'Die Ackerbohne, Vicia faba, auch Dicke Bohne oder Saubohne. Lange bevor die Gartenbohne aus Amerika kam, war sie in Europa die Bohne schlechthin.'],
+['Zu welcher Pflanzenfamilie gehört sie?',['Nachtschattengewächse','Kreuzblütler','Hülsenfrüchtler','Süßgräser'],2,'Hülsenfrüchtler, genauer Schmetterlingsblütler, wie Erbse und Linse.'],
+['Ackerbohnen düngen ihren Boden selbst. Wie kommen sie an Stickstoff aus der Luft?',['Die Blätter nehmen N₂ direkt auf','Knöllchenbakterien an den Wurzeln binden ihn','Pilze in den Blüten liefern ihn','Sie sammeln ihn aus dem Regenwasser'],1,'Rhizobien leben in Wurzelknöllchen und wandeln mit dem Enzym Nitrogenase Luftstickstoff in Ammoniak um.'],
+['Rohe Puffbohnen lösen bei manchen Menschen eine Hämolyse aus, den Favismus. Welches Enzym fehlt ihnen?',['Laktase','Glucose-6-phosphat-Dehydrogenase','Alkoholdehydrogenase','Pyruvatkinase'],1,'G6PD liefert NADPH, das rote Blutkörperchen vor oxidativem Stress schützt. Fehlt es, zerfallen sie nach dem Bohnenessen. Es ist der häufigste Enzymdefekt der Welt.']]},
+{n:'Krämerbrücke',t:'Erfurt macht blau',th:'Chemie · OP',a:'Krämerbrücke, Seite Benediktsplatz',m:'Krämerbrücke Erfurt',
+r:'Die Krämerbrücke ist 120 Meter lang und seit 1486 durchgehend mit Häusern bebaut. Erfurts Reichtum kam vom Waid: Aus den Blättern der Pflanze gewann man blauen Farbstoff und verkaufte ihn in ganz Europa. Vor einem Laden auf der Brücke wächst er heute wieder.',
+q:[
+['Welche Farbe lieferte der Waid?',['Rot','Gelb','Blau','Grün'],2,'Blau, das Erfurter Blau. Die einzige Alternative war teurer Indigo aus Übersee.'],
+['Was ist das Besondere an der Krämerbrücke?',['Älteste Steinbrücke Deutschlands','Längste durchgehend bebaute und bewohnte Brücke Europas','Einzige Zugbrücke Thüringens','Höchste Brücke über die Gera'],1,'Sie ist die längste durchgehend bebaute und bewohnte Brücke Europas. In den Häusern wird bis heute gewohnt.'],
+['Aus der Färberküpe kommt das Tuch gelbgrün und wird erst an der Luft blau. Warum?',['Sonnenlicht bleicht das Gelb aus','Luftsauerstoff oxidiert den gelösten Farbstoff zu Indigo','Das Wasser verdunstet und die Farbe konzentriert sich','Die Wolle reagiert mit Kalk'],1,'In der Küpe liegt eine wasserlösliche, fast farblose Vorstufe vor. An der Luft oxidiert sie zum unlöslichen blauen Indigo. Solange die Tücher trockneten, hatten die Färber frei, daher angeblich das Wort blaumachen.'],
+['Den verwandten Farbstoff Indigokarmin spritzt man bei manchen OPs in die Vene. Wozu?',['Um die Narkose zu vertiefen','Um zu prüfen, ob die Harnleiter durchgängig sind','Um den Blutverlust zu messen','Um die Wundränder zu desinfizieren'],1,'Indigokarmin wird über die Nieren ausgeschieden. In der Blasenspiegelung sieht man dann blauen Urin aus den Harnleitermündungen kommen.']]},
+{n:'Collegium Maius',t:'Die Alte Universität',th:'Medizingeschichte',a:'Michaelisstraße 39',m:'Collegium Maius Michaelisstraße 39 Erfurt',
+r:'Ihr steht vor dem Hauptgebäude der Alten Universität. Ihr Gründungsprivileg stammt von 1379, 1392 schrieben sich die ersten Studenten ein. Gegenüber liegt die Michaeliskirche, die frühere Universitätskirche. 1484 wurde sogar ein eigenes Krankenhaus für Studenten gestiftet.',
+q:[
+['Wer war der berühmteste Student der Alten Universität?',['Johann Wolfgang von Goethe','Martin Luther','Johann Sebastian Bach','Friedrich Schiller'],1,'Martin Luther studierte hier ab 1501 die freien Künste und besuchte die Messen in der Michaeliskirche.'],
+['Mit dem Gründungsprivileg von 1379 gilt Erfurt als …',['älteste Universität im heutigen Deutschland','erste Frauenuniversität Europas','älteste Universität Europas','erste Medizinhochschule der Welt'],0,'Als älteste Universität im heutigen Deutschland. Heidelberg nahm den Lehrbetrieb zwar früher auf, das Erfurter Privileg ist aber älter.'],
+['Wann bekam die medizinische Fakultät ihre Statuten?',['1417','1517','1617','1817'],0,'1417. Zuerst bekamen die Juristen ihre Statuten (1398), dann Philosophen und Theologen (1412), dann die Mediziner. 1816 wurde die Alte Universität geschlossen.'],
+['Die mittelalterliche Medizin beruhte auf der Viersäftelehre. Welche vier Säfte waren gemeint?',['Blut, Schleim, gelbe Galle, schwarze Galle','Blut, Lymphe, Urin, Schweiß','Blut, Speichel, Galle, Magensaft','Schleim, Eiter, Galle, Tränen'],0,'Blut, Schleim, gelbe und schwarze Galle. Krankheit galt als Ungleichgewicht der Säfte, deshalb der Aderlass.']]},
+{n:'Christoffel',t:'OP-Challenge',th:'OP-Alltag',a:'Vor dem Wirtshaus Christoffel, Michaelisstraße 41',m:'Wirtshaus Christoffel Michaelisstraße 41 Erfurt',
+r:'Vorletzte Station, vor dem Wirtshaus Christoffel, das sich das älteste Wirtshaus Erfurts nennt. Hier wird nach WHO-Standard operiert. Danach geht es ein paar Schritte weiter zum Double B, wo euer Tisch wartet.',
+q:[
+['Was bedeutet steril?',['keimarm','frei von allen vermehrungsfähigen Mikroorganismen, auch Sporen','desinfiziert','gründlich gewaschen'],1,'Steril heißt frei von allen vermehrungsfähigen Mikroorganismen einschließlich Sporen. Desinfiziert heißt nur: Krankheitserreger stark reduziert.'],
+['Die WHO-Checkliste hat drei Phasen: Sign In, Sign Out und dazwischen, direkt vor dem Hautschnitt …',['Team-Time-Out','Safety-Break','Final Check','Cut Call'],0,'Im Team-Time-Out bestätigen alle Patient, Eingriff und Seite, bevor geschnitten wird.'],
+['Notfall, Blutgruppe unbekannt. Welches Erythrozytenkonzentrat bekommt der Patient?',['AB Rh-positiv','A Rh-negativ','0 Rh-negativ','B Rh-positiv'],2,'0 Rh-negativ trägt weder A-, B- noch D-Antigen. Beim Plasma ist es umgekehrt: Universalspender ist AB.'],
+['Die Anästhesie stuft einen Patienten als ASA III ein. Was heißt das?',['Gesunder Patient','Leichte Allgemeinerkrankung','Schwere Allgemeinerkrankung','Moribund, ohne OP kaum Überlebenschance'],2,'ASA III ist eine schwere Allgemeinerkrankung. ASA I ist gesund, II leicht krank, IV lebensbedrohlich krank, V moribund.']]},
+{n:'Double B',t:'Finale am Tisch',th:'Medizin · Joker',a:'Double B, Marbacher Gasse 10',m:'Double B Marbacher Gasse 10 Erfurt',p:[2,3,4,4],lv:['Solide','Knifflig','Joker','Joker'],
+r:'Ziel erreicht: Im Double B ist euer Tisch reserviert. Zwei letzte Fragen, dann die beiden Joker für je 4 Punkte. Danach wird ausgewertet und angestoßen.',
+q:[
+['Welches Organ produziert die Galle?',['Gallenblase','Leber','Bauchspeicheldrüse','Milz'],1,'Die Leber, rund einen halben bis einen Liter am Tag. Die Gallenblase speichert und konzentriert die Galle nur.'],
+['Händedesinfektionsmittel enthalten meist rund 70 bis 80 Prozent Alkohol, nicht 100 Prozent. Warum?',['Reiner Alkohol ist zu teuer','Etwas Wasser ist nötig, damit die Eiweiße der Keime denaturieren','Reiner Alkohol brennt zu stark auf der Haut','100-prozentiger Alkohol ist verboten'],1,'Reiner Alkohol entzieht den Keimen so schnell Wasser, dass sich außen eine schützende Schicht bildet. Mit etwas Wasser dringt er ein und denaturiert die Eiweiße.'],
+['Joker: Welche Blutgruppe ist in Deutschland am häufigsten?',['0 Rh-positiv','A Rh-positiv','B Rh-positiv','AB Rh-positiv'],1,'A Rh-positiv mit rund 37 Prozent, knapp vor 0 Rh-positiv mit etwa 35 Prozent. Die meisten tippen auf 0.'],
+['Joker: Während der Narkose steigen plötzlich CO₂ und Temperatur, die Muskeln werden steif: maligne Hyperthermie. Welches Medikament ist das Gegenmittel?',['Naloxon','Sugammadex','Dantrolen','Protamin'],2,'Dantrolen. Es hemmt die Calciumfreisetzung im Muskel. Ausgelöst wird die Krise durch volatile Narkosegase oder Succinylcholin. Naloxon hebt Opioide auf, Sugammadex Rocuronium, Protamin Heparin.']]}
+];
+const LET='PROSIT!',P4=[1,2,3,4],LV4=['Aufwärmen','Solide','Knifflig','Für Profis'],ABC='ABCD',KEY='ef-jagd-team-v3';
+const pts=k=>ST[k].p||P4,lvs=k=>ST[k].lv||LV4;
+const smax=k=>ST[k].q.reduce((a,x,i)=>a+pts(k)[i],0),MAX=ST.reduce((a,s,k)=>a+smax(k),0),NQ=ST.reduce((a,s)=>a+s.q.length,0);
+const top=document.getElementById('top'),app=document.getElementById('app');
+let S,hist=[],askReset=false,copyMsg='';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({phase:'setup',name:'',s:0,q:0,pick:null,rev:false,ok:false,sc:ST.map(()=>0),right:0,t0:null,t1:null});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+const tname=()=>S.name.trim()||'Unser Team';
+const total=()=>S.sc.reduce((a,b)=>a+b,0);
+const doneN=()=>S.phase==='setup'?0:(S.phase==='end'||S.phase==='final')?S.s+1:S.s;
+const pad=n=>String(n).padStart(2,'0');
+const clock=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())+' Uhr'};
+const dur=()=>{if(!S.t0||!S.t1)return '–';const m=Math.max(0,Math.round((S.t1-S.t0)/60000));return Math.floor(m/60)+' h '+pad(m%60)+' min'};
+function renderTop(){
+  const d=doneN(),play=S.phase!=='setup';
+  top.innerHTML=`<h1>Schnitzeljagd Erfurt</h1><p class="sub">Chemie, Biologie und OP-Alltag zwischen Escape Room und Double B</p>
+  <ol class="route">${ST.map((s,i)=>`<li class="${i<d?'done':''} ${play&&i===S.s&&S.phase!=='final'?'now':''}"><div class="dot">${i<d?esc(LET[i]):i+1}</div><span>${esc(s.n)}</span></li>`).join('')}</ol>
+  <div class="tiles" aria-label="Lösungswort">${[...LET].map((c,i)=>`<div class="tile ${i<d?'on':''}">${i<d?c:''}</div>`).join('')}</div>
+  ${play?`<div class="chips"><span class="chip">${esc(tname())}<b>${total()} Punkte</b></span></div>`:''}`;
+}
+function foot(){
+  return `<div class="foot"><button class="ghost" data-act="undo" ${hist.length?'':'disabled'}>Schritt zurück</button>
+  <button class="ghost" data-act="reset">${askReset?'Wirklich alles löschen?':'Neues Spiel'}</button></div>`;
+}
+function vSetup(){
+  return `<div class="card"><h2>Euer Team</h2><p class="meta">Jedes Team spielt auf seinem eigenen Handy. Am Ende vergleicht ihr eure Zusammenfassungen am Tisch.</p>
+  <label for="team-name">Teamname</label><input id="team-name" maxlength="30" placeholder="z. B. Team Skalpell" value="${esc(S.name)}">
+  <p class="note">${ST.length} Stationen mit je 4 Fragen und steigender Punktzahl, am Schluss im Double B zwei Joker-Fragen für je 4 Punkte. Maximal ${MAX} Punkte. Bei Gleichstand gewinnt das Team mit der kürzeren Spielzeit.</p>
+  <button class="main" data-act="start">Los geht's zu Station 1</button></div>`;
+}
+function vIntro(){
+  const s=ST[S.s];
+  return `<div class="card"><p class="meta">Station ${S.s+1} von ${ST.length} · ${esc(s.th)}</p><h2>${esc(s.t)}</h2>
+  <a class="addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.m)}" target="_blank" rel="noopener">${esc(s.a)} ↗</a>
+  <div class="read"><p class="meta">Vorlesen</p><p>${esc(s.r)}</p></div>
+  <button class="main" data-act="go">Zur ersten Frage</button></div>${foot()}`;
+}
+function vQ(){
+  const s=ST[S.s],[txt,op,c,why]=s.q[S.q],rev=S.rev,n=s.q.length,last=S.q===n-1;
+  const cls=i=>rev?(i===c?'ok':i===S.pick?'bad':''):(i===S.pick?'sel':'');
+  return `<div class="card"><p class="meta">Station ${S.s+1}: ${esc(s.n)} · Frage ${S.q+1} von ${n} · ${lvs(S.s)[S.q]} · ${pts(S.s)[S.q]} ${pts(S.s)[S.q]>1?'Punkte':'Punkt'}</p>
+  <div class="lvl">${s.q.map((p,i)=>`<i class="${i<=S.q?'f':''}"></i>`).join('')}</div>
+  <p class="q">${esc(txt)}</p>
+  <div class="opts" role="group" aria-label="Antworten">${op.map((o,i)=>`<button class="opt ${cls(i)}" data-act="pick" data-o="${i}" aria-pressed="${S.pick===i}" ${rev?'disabled':''}><b>${ABC[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  ${rev?`<p class="res ${S.ok?'y':'n'}">${S.ok?'Richtig! +'+pts(S.s)[S.q]+(pts(S.s)[S.q]>1?' Punkte':' Punkt'):'Leider falsch.'}</p>
+  <div class="why"><p><strong>Richtig ist ${ABC[c]}.</strong> ${esc(why)}</p></div>
+  <button class="main" data-act="next">${last?'Stationswertung':(lvs(S.s)[S.q+1]==='Joker'&&lvs(S.s)[S.q]!=='Joker'?'Zu den Joker-Fragen':'Nächste Frage')}</button>`
+  :`<button class="main" data-act="reveal" ${S.pick==null?'disabled':''}>${S.pick==null?'Erst eine Antwort wählen':'Antwort einloggen'}</button>`}
+  </div>${foot()}`;
+}
+function vEnd(){
+  const lastS=S.s===ST.length-1;
+  return `<div class="card"><p class="meta">Station ${S.s+1} geschafft</p><h2>${/[A-Z]/.test(LET[S.s])?'Euer Buchstabe':'Das letzte Zeichen'}: ${LET[S.s]}</h2>
+  <p>Diese Station: <strong>${S.sc[S.s]} von ${smax(S.s)} Punkten</strong>. Gesamt bisher: <strong>${total()}</strong>.</p>
+  ${lastS?'<button class="main" data-act="final">Zur Zusammenfassung</button>':`<p class="note">Weiter geht es zu: ${esc(ST[S.s+1].a)}</p><button class="main" data-act="nexts">Auf zu Station ${S.s+2}</button>`}
+  </div>${foot()}`;
+}
+function summaryText(){
+  return [`Schnitzeljagd Erfurt – ${tname()}`,`Gesamt: ${total()} von ${MAX} Punkten`,`Richtige Antworten: ${S.right} von ${NQ}`,
+  ...ST.map((s,k)=>`${k+1} ${s.n}: ${S.sc[k]}/${smax(k)}`),
+  `Spielzeit: ${dur()}${S.t1?' (fertig um '+clock(S.t1)+')':''}`,`Lösungswort: ${LET}`].join('\n');
+}
+function vFinal(){
+  const pct=Math.round(total()/MAX*100);
+  return `<div class="card sum"><p class="meta">Zusammenfassung</p><h2>${esc(tname())}</h2>
+  <div class="score"><span class="big">${total()}</span><span>von ${MAX} Punkten</span></div>
+  <div class="track"><i style="width:${pct}%"></i></div>
+  <div class="stats"><div><b>${S.right}/${NQ}</b><span>richtige Antworten</span></div><div><b>${dur()}</b><span>Spielzeit${S.t1?', fertig '+clock(S.t1):''}</span></div></div>
+  <div class="scroll"><table><thead><tr><th>Station</th><th>Punkte</th></tr></thead><tbody>
+  ${ST.map((s,k)=>`<tr><td>${k+1} ${esc(s.n)}</td><td>${S.sc[k]} / ${smax(k)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Gesamt</td><td>${total()} / ${MAX}</td></tr></tfoot></table></div>
+  <p class="word">Lösungswort: <strong>${LET}</strong></p></div>
+  <div class="card"><p>Macht einen Screenshot oder kopiert das Ergebnis und vergleicht es am Tisch. Mehr Punkte gewinnen, bei Gleichstand die kürzere Spielzeit.</p>
+  <button class="main" data-act="copy">Ergebnis kopieren</button>${copyMsg?`<p class="note" role="status">${esc(copyMsg)}</p>`:''}</div>${foot()}`;
+}
+function render(){
+  renderTop();
+  app.innerHTML=({setup:vSetup,intro:vIntro,q:vQ,end:vEnd,final:vFinal}[S.phase]||vSetup)();
+  save();
+}
+function go(fn){snap();fn();askReset=false;copyMsg='';render();window.scrollTo({top:0,behavior:'smooth'})}
+app.addEventListener('input',e=>{if(e.target.id==='team-name'){S.name=e.target.value;save()}});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const a=b.dataset.act;
+  if(a==='pick'){if(!S.rev){S.pick=+b.dataset.o;render()}return}
+  if(a==='undo'){if(hist.length){S=JSON.parse(hist.pop());askReset=false;copyMsg='';render()}return}
+  if(a==='reset'){if(!askReset){askReset=true;render();return}S=fresh();hist=[];askReset=false;copyMsg='';render();return}
+  if(a==='copy'){const t=summaryText();try{navigator.clipboard.writeText(t).then(()=>{copyMsg='Kopiert. Jetzt einfach in den Chat einfügen.';render()},()=>{copyMsg='Kopieren ging nicht, macht bitte einen Screenshot.';render()})}catch(err){copyMsg='Kopieren ging nicht, macht bitte einen Screenshot.';render()}return}
+  if(a==='start')go(()=>{const n=S.name;S=fresh();S.name=n;S.t0=Date.now();S.phase='intro'});
+  if(a==='go')go(()=>{S.q=0;S.pick=null;S.rev=false;S.phase='q'});
+  if(a==='reveal'){snap();S.rev=true;S.ok=S.pick===ST[S.s].q[S.q][2];if(S.ok){S.sc[S.s]+=pts(S.s)[S.q];S.right++}render()}
+  if(a==='next')go(()=>{S.pick=null;S.rev=false;if(S.q<ST[S.s].q.length-1)S.q++;else S.phase='end'});
+  if(a==='nexts')go(()=>{S.s++;S.phase='intro'});
+  if(a==='final')go(()=>{S.t1=Date.now();S.phase='final'});
+});
+function start(d){
+  const ok=v=>v&&v.phase&&Array.isArray(v.sc)&&typeof v.name==='string';
+  if(ok(d))S=d;else{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');S=ok(v)?v:fresh()}catch(e){S=fresh()}}
+  render();
+}
+start(null);
+}
+</script>
+</body>
+</html>
